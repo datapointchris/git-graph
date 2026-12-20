@@ -14,6 +14,8 @@ from pyselfupdate.typercmd import run_update
 from rich.console import Console
 from rich.text import Text
 
+from git_graph import DISTRIBUTION
+from git_graph import __version__
 from git_graph import render
 from git_graph.fingerprint import VERDICTS
 from git_graph.fingerprint import Fingerprint
@@ -93,17 +95,10 @@ def print_json(data: object) -> None:
     print(json.dumps(data))
 
 
-def installed_version() -> str:
-    try:
-        return importlib.metadata.version('git-graph')
-    except importlib.metadata.PackageNotFoundError:
-        return 'unknown'
-
-
 def installed_commit() -> str:
     """The commit this build came from, when uv installed it from a git ref."""
     with contextlib.suppress(importlib.metadata.PackageNotFoundError, OSError, json.JSONDecodeError):
-        direct_url = importlib.metadata.distribution('git-graph').read_text('direct_url.json')
+        direct_url = importlib.metadata.distribution(DISTRIBUTION).read_text('direct_url.json')
         if direct_url:
             return json.loads(direct_url).get('vcs_info', {}).get('commit_id') or ''
     return ''
@@ -113,7 +108,7 @@ def show_version(asked: bool) -> None:
     if not asked:
         return
     commit = installed_commit()
-    console.print(f'git-graph {installed_version()}{f" @ {commit[:8]}" if commit else ""}')
+    console.print(f'git-graph {__version__}{f" @ {commit[:8]}" if commit else ""}')
     raise typer.Exit()
 
 
