@@ -484,6 +484,11 @@ class GitHistory:
     REBASE_IN_PROGRESS = '[ -d .git/rebase-merge ] || [ -d .git/rebase-apply ]'
     MERGE_IN_PROGRESS = '[ -f .git/MERGE_HEAD ]'
 
+    @staticmethod
+    def take_side(resolution: Resolution) -> str:
+        """Keep one side of every conflicted path and stage it, for a rebase and a merge alike."""
+        return f'git checkout --{resolution} -- . 2>/dev/null; git add -A'
+
     def catch_up(self, branch: str, style: CatchUpStyle, onto: str = DEFAULT_BRANCH) -> None:
         """Absorb the trunk into an open branch.
 
@@ -526,7 +531,7 @@ class GitHistory:
         what resolving toward the trunk produces, and which leaves no unmerged path. Skipping on
         every failure would discard the next conflict unresolved and uncounted.
         """
-        resolve = f'git checkout --{resolution} -- . 2>/dev/null; git add -A'
+        resolve = self.take_side(resolution)
         stopped_again = '[ -n "$(git diff --name-only --diff-filter=U)" ]'
         continue_or_skip = f'{self.committed("git -c core.editor=true rebase --continue")} || {stopped_again} || git rebase --skip'
         for _ in range(rounds):
@@ -540,7 +545,7 @@ class GitHistory:
         conflicting file at once and stops exactly once, however many commits contributed to it.
         """
         self.probe_stop(self.MERGE_IN_PROGRESS)
-        resolve = f'git checkout --{resolution} -- . 2>/dev/null; git add -A'
+        resolve = self.take_side(resolution)
         commit = self.authored(f'git commit -q --no-edit -m {quoted(message)}')
         self.command(f'if {self.MERGE_IN_PROGRESS}; then {resolve}; {commit}; fi', tolerate_failure=True)
 
