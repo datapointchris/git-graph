@@ -40,12 +40,17 @@ class Scenario:
     """The scenario this one is built to be read beside, when there is an obvious partner."""
 
     def generate(self, history: GitHistory) -> None:
+        """Queue the whole run: the teardown and init every run starts with, then the timeline.
+
+        A build and `show --commands` both call this, so the run a build executes and the run
+        `show` prints are one list.
+        """
+        history.generate_preamble()
         generate(self.timeline, history)
 
     def commands(self) -> list[str]:
         """The whole run as text, generated without a sandbox or anything on disk."""
         history = GitHistory()
-        history.generate_preamble()
         self.generate(history)
         return [command.text for command in history.commands]
 

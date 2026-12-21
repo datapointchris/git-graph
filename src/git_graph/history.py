@@ -59,8 +59,8 @@ BASE_DATE = dt.datetime(2026, 1, 1, 9, 0, tzinfo=dt.UTC)
 SANDBOX_MARKER = '.git-graph-sandbox'
 """Proof that a directory belongs to this tool, checked before anything destructive.
 
-Three paths reach `rm -rf .git`: the context manager, the KeyboardInterrupt cleanup, and the
-emitted script. The script is the dangerous one — it carries the command as a plain line and
+Three paths reach `rm -rf .git`: a build's queued preamble, the KeyboardInterrupt cleanup, and
+the emitted script. The script is the dangerous one — it carries the command as a plain line and
 runs wherever it is invoked from, which is what the README's `.git` recovery note is about.
 """
 
@@ -301,7 +301,6 @@ class GitHistory:
     def __enter__(self):
         self.target_dir = prepare_sandbox(self.origin_dir / self.target_dir)
         self.change_directory(self.target_dir)
-        self.generate_preamble()
         return self
 
     def __exit__(self, exc_type, exc_val, exc_tb):
@@ -412,9 +411,9 @@ class GitHistory:
         return [(label, commands, stops) for label, (commands, stops) in summary.items()]
 
     def generate_preamble(self) -> None:
-        """Queue the teardown and init every run starts with.
+        """Queue the teardown and init every run starts with. `Scenario.generate` is its caller.
 
-        Separate from `__enter__` so a caller that only wants to read the commands gets the
+        It touches nothing itself, so a caller that only wants to read the commands gets the
         same list as one that builds — without a sandbox, a chdir, or anything on disk.
         """
         self.begin_step('setup')
