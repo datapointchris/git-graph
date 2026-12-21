@@ -22,10 +22,10 @@ from git_graph.fingerprint import Fingerprint
 from git_graph.fingerprint import graph
 from git_graph.fingerprint import measure
 from git_graph.fingerprint import rehomed
-from git_graph.history import SANDBOX_MARKER
 from git_graph.history import CommandFailed
 from git_graph.history import GitHistory
 from git_graph.history import SandboxRefused
+from git_graph.history import is_sandbox
 from git_graph.history import refuse_unsafe_target
 from git_graph.scenarios import SCENARIOS
 from git_graph.scenarios import Scenario
@@ -141,7 +141,7 @@ def confirm_destroying(target: Path, force: bool) -> None:
         refuse_unsafe_target(target)
     except SandboxRefused as error:
         raise typer.BadParameter(f'{error}; pass --target an empty or new directory') from error
-    if force or not (target / SANDBOX_MARKER).exists():
+    if force or not is_sandbox(target):
         return
     if not prompting_allowed():
         raise typer.BadParameter(f'{target} already holds a build; pass --force to rebuild it')

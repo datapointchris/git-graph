@@ -76,6 +76,7 @@ if [ ! -f {SANDBOX_MARKER} ]; then
 fi
 
 """
+"""The script's own sandbox check. `-f` asks what `is_sandbox` asks: is the marker a regular file."""
 
 
 def quoted(text: str) -> str:
@@ -133,8 +134,13 @@ class CommandFailed(Exception):
         self.result = result
 
 
+def is_sandbox(directory: Path) -> bool:
+    """Whether a directory carries the marker as a regular file, the test the script's `[ -f ]` makes."""
+    return (directory / SANDBOX_MARKER).is_file()
+
+
 def in_sandbox() -> bool:
-    return Path(SANDBOX_MARKER).exists()
+    return is_sandbox(Path.cwd())
 
 
 def project_root(start: Path | None = None) -> Path | None:
@@ -167,7 +173,7 @@ def refuse_unsafe_target(target_dir: Path) -> Path:
     checkout = project_root()
     if checkout is not None and (target == checkout or target in checkout.parents):
         raise SandboxRefused(f'refusing to use {target} as a sandbox: it holds real work')
-    if target.exists() and any(target.iterdir()) and not (target / SANDBOX_MARKER).exists():
+    if target.exists() and any(target.iterdir()) and not is_sandbox(target):
         raise SandboxRefused(f'refusing to use {target} as a sandbox: it is not empty and carries no {SANDBOX_MARKER}')
     return target
 
