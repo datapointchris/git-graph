@@ -22,6 +22,14 @@ def test_the_same_scenario_built_twice_is_the_same_repository(tmp_path, build):
     assert first.level(second) is Sameness.identical
 
 
+def test_a_rebuild_over_another_scenario_carries_none_of_its_files(tmp_path, build):
+    """`git add -A` commits whatever the work tree holds, so a file left behind changes every tree."""
+    _, fresh, _ = build('commit-to-main', tmp_path / 'fresh')
+    build('conflict-rebase', tmp_path / 'reused')
+    _, rebuilt, _ = build('commit-to-main', tmp_path / 'reused')
+    assert rebuilt.level(fresh) is Sameness.identical
+
+
 def test_a_fast_forwarded_branch_commit_is_the_trunk_commit(tmp_path, build):
     """The branch stands in for a worktree, which shares the same object store."""
     _, branched, _ = build('worktree-land', tmp_path / 'branched')
