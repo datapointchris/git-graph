@@ -151,16 +151,12 @@ def in_sandbox() -> bool:
 
 
 def project_root(start: Path | None = None) -> Path | None:
-    """The checkout this module lives in, found by its marker, or None when it is installed.
+    """The checkout this module lives in, or None when it is installed.
 
-    Counting parents from `__file__` is the form to avoid, and the reason is live here rather
-    than hypothetical. Installed rather than checked out, this module sits in
-    `…/lib/python3.13/site-packages/git_graph/`, where the third parent is the interpreter's
-    version directory — so a guard built on counting would refuse `…/lib/python3.13` and leave
-    the actual checkout unprotected.
-
-    None is the honest answer for an installed build: there is no checkout to protect, and
-    saying so beats naming the wrong directory with the same confidence.
+    It walks up from this module to the first directory holding a `pyproject.toml`. That marker
+    holds wherever the package sits, where a fixed count of parents would name the interpreter's
+    `site-packages` tree for an installed build. Installed, no parent holds one, so it returns
+    None: there is no checkout to protect.
     """
     for directory in (start or Path(__file__).resolve()).parents:
         if (directory / 'pyproject.toml').is_file():
