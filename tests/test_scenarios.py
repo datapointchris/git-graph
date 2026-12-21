@@ -1,17 +1,10 @@
 """What the built repos actually show — the findings each scenario exists to produce."""
 
-import subprocess
-from pathlib import Path
-
 import pytest
 
+from git_graph.fingerprint import git_output as git
 from git_graph.scenarios import SCENARIOS
 from git_graph.scenarios import find
-
-
-def git(sandbox: Path, *args: str) -> str:
-    result = subprocess.run(['git', '-C', str(sandbox), *args], capture_output=True, text=True, check=True)
-    return result.stdout.strip()
 
 
 def test_scenario_names_are_unique():

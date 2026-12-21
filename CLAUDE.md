@@ -116,6 +116,10 @@ because `compare --json` has to parse.
 
 `process.py` is the boundary: every subprocess in the package goes through it, including
 `fingerprint.py`'s reads of a built repo. There are no sanctioned exceptions, and a test asserts it.
+The tests read git through the same door: `fingerprint.git_output` for a built sandbox, and
+`process.run` in `tests/conftest.py`. The one exception is running the CLI under test as a child
+process (`python -m git_graph`), which `tests/test_cli.py` and `tests/test_command_tree.py` do so
+that stdout is seen as a caller sees it.
 
 ## Tasks
 

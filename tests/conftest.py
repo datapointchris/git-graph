@@ -1,19 +1,17 @@
 """Building a scenario chdirs into its sandbox, so every test that builds one shares this."""
 
 import os
-import subprocess
 from pathlib import Path
 
 import pytest
 
+from git_graph import process
 from git_graph.fingerprint import Fingerprint
 from git_graph.fingerprint import measure
 from git_graph.history import GitHistory
 from git_graph.scenarios import find
 
-GIT_REPOSITORY_VARIABLES = subprocess.run(
-    ['git', 'rev-parse', '--local-env-vars'], capture_output=True, text=True, check=True
-).stdout.split()
+GIT_REPOSITORY_VARIABLES = process.run(['git', 'rev-parse', '--local-env-vars'], capture_stdout=True, check=True).stdout.split()
 """The variables git exports into the processes it launches, `GIT_DIR` and `GIT_INDEX_FILE` among them.
 
 A hook or a `git rebase --exec` run from a linked worktree hands them to the suite. `GIT_DIR`
