@@ -310,7 +310,7 @@ def compare(
         print_json(
             {
                 'verdict': level.value,
-                'says': VERDICTS[level],
+                'says': VERDICTS[level].says,
                 'scenarios': {name: prints[name].as_dict() | {'stops': stops[name]} for name in prints},
                 'rehomed': [
                     {'subject': subject, first: ours, second: theirs}

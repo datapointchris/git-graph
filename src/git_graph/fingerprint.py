@@ -39,14 +39,22 @@ class Sameness(enum.StrEnum):
     identical = 'identical'
 
 
-VERDICTS: dict[Sameness, str] = {
-    Sameness.counts: 'Different sizes — the histories are not the same length or shape.',
-    Sameness.topology: 'Same numbers, different graph. The counts coincide; the shapes do not.',
-    Sameness.trees: 'Same graph, different content. The commits hold different files.',
-    Sameness.objects: 'Same graph, same content, different commit hashes — the work was replayed, not moved.',
-    Sameness.identical: 'Identical repositories, down to the commit hashes.',
+@dataclass(frozen=True)
+class Verdict:
+    """What one level says in a sentence, and the Rich color its panel is drawn in."""
+
+    says: str
+    color: str
+
+
+VERDICTS: dict[Sameness, Verdict] = {
+    Sameness.counts: Verdict('Different sizes — the histories are not the same length or shape.', 'red'),
+    Sameness.topology: Verdict('Same numbers, different graph. The counts coincide; the shapes do not.', 'yellow'),
+    Sameness.trees: Verdict('Same graph, different content. The commits hold different files.', 'yellow'),
+    Sameness.objects: Verdict('Same graph, same content, different commit hashes — the work was replayed, not moved.', 'cyan'),
+    Sameness.identical: Verdict('Identical repositories, down to the commit hashes.', 'green'),
 }
-"""Prose keyed by verdict, so the sentence lives in one table and nothing compares sentences."""
+"""Each level's sentence and color in one table, so every reader of a verdict reads it from here."""
 
 
 @dataclass(frozen=True)

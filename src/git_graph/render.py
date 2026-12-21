@@ -94,15 +94,9 @@ def counts_table(named: dict[str, Fingerprint]) -> Table:
 
 
 def verdict_panel(level: Sameness, first: str, second: str) -> Panel:
-    colors = {
-        Sameness.counts: 'red',
-        Sameness.topology: 'yellow',
-        Sameness.trees: 'yellow',
-        Sameness.objects: 'cyan',
-        Sameness.identical: 'green',
-    }
-    body = Text.from_markup(f'[bold]{level.value.upper()}[/bold]\n{VERDICTS[level]}')
-    return Panel(body, title=f'{first} vs {second}', title_align='left', border_style=colors[level])
+    verdict = VERDICTS[level]
+    body = Text.from_markup(f'[bold]{level.value.upper()}[/bold]\n{verdict.says}')
+    return Panel(body, title=f'{first} vs {second}', title_align='left', border_style=verdict.color)
 
 
 def difference_report(first: Path, second: Path, first_name: str, second_name: str, level: Sameness) -> RenderableType:
