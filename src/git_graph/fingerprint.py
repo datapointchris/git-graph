@@ -22,6 +22,7 @@ import enum
 import hashlib
 from dataclasses import asdict
 from dataclasses import dataclass
+from dataclasses import field
 from pathlib import Path
 
 from git_graph import process
@@ -50,11 +51,13 @@ VERDICTS: dict[Sameness, str] = {
 
 @dataclass(frozen=True)
 class Counts:
-    commits: int
-    merges: int
-    trunk_steps: int
-    branches: int
-    tags: int
+    """How much is there. Each field's `help` metadata is the line a counts table prints beside it."""
+
+    commits: int = field(metadata={'help': 'every commit reachable from the trunk'})
+    merges: int = field(metadata={'help': 'commits with more than one parent'})
+    trunk_steps: int = field(metadata={'help': 'the trunk read by first parent only — how long it is to scan'})
+    branches: int = field(metadata={'help': 'branches still alive at the end'})
+    tags: int = field(metadata={'help': 'tags left behind'})
 
 
 @dataclass(frozen=True)
@@ -65,7 +68,7 @@ class Fingerprint:
     objects: str
 
     def as_dict(self) -> dict:
-        return {'counts': asdict(self.counts), 'topology': self.topology, 'trees': self.trees, 'objects': self.objects}
+        return asdict(self)
 
     def level(self, other: 'Fingerprint') -> Sameness:
         """The first level at which this repo and another disagree."""

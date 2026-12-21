@@ -6,6 +6,7 @@ terminal afterwards. What is added around it is what git cannot do: two of them 
 a verdict naming where they diverge, and the hashes when nothing coarser will separate them.
 """
 
+from dataclasses import fields
 from pathlib import Path
 
 from rich.columns import Columns
@@ -17,6 +18,7 @@ from rich.table import Table
 from rich.text import Text
 
 from git_graph.fingerprint import VERDICTS
+from git_graph.fingerprint import Counts
 from git_graph.fingerprint import Fingerprint
 from git_graph.fingerprint import Sameness
 from git_graph.fingerprint import commit_list
@@ -24,16 +26,6 @@ from git_graph.fingerprint import only_in
 from git_graph.fingerprint import rehomed
 from git_graph.scenarios import Scenario
 from git_graph.scenarios import groups
-
-COUNT_FIELDS = ('commits', 'merges', 'trunk_steps', 'branches', 'tags')
-
-FIELD_HELP = {
-    'commits': 'every commit reachable from the trunk',
-    'merges': 'commits with more than one parent',
-    'trunk_steps': 'the trunk read by first parent only — how long it is to scan',
-    'branches': 'branches still alive at the end',
-    'tags': 'tags left behind',
-}
 
 
 def graph_panel(drawing: str, title: str) -> Panel:
@@ -88,13 +80,14 @@ def counts_table(named: dict[str, Fingerprint]) -> Table:
     for name in named:
         table.add_column(name, justify='right')
     table.add_column('')
-    for field in COUNT_FIELDS:
-        values = [getattr(fingerprint.counts, field) for fingerprint in named.values()]
+    for field in fields(Counts):
+        values = [getattr(fingerprint.counts, field.name) for fingerprint in named.values()]
         differs = len(set(values)) > 1
+        help_text = field.metadata['help']
         table.add_row(
-            field.replace('_', ' '),
+            field.name.replace('_', ' '),
             *[str(value) for value in values],
-            FIELD_HELP[field] if not differs else f'[bold]differs[/bold] — {FIELD_HELP[field]}',
+            help_text if not differs else f'[bold]differs[/bold] — {help_text}',
             style='bold' if differs else '',
         )
     return table
