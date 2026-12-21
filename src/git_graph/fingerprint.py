@@ -191,15 +191,15 @@ def commit_list(sandbox: Path) -> list[tuple[str, str, str]]:
     return [detail[commit] for commit in order if commit in detail]
 
 
-def rehomed(first: Path, second: Path) -> list[tuple[str, str, str]]:
-    """(subject, hash here, hash there) for work both repos hold under different identities.
+def rehomed(first: list[tuple[str, str, str]], second: list[tuple[str, str, str]]) -> list[tuple[str, str, str]]:
+    """(subject, hash here, hash there) for work both `commit_list`s hold under different identities.
 
     The answer to "what did the rebase actually do". Matching on the tree rather than the hash
     is the whole trick: a replayed commit keeps its content exactly and changes its name, so
     tree equality finds the same work while hash inequality is the thing being reported.
     """
-    ours = {tree: (short, subject) for short, subject, tree in commit_list(first)}
-    theirs = {tree: (short, subject) for short, subject, tree in commit_list(second)}
+    ours = {tree: (short, subject) for short, subject, tree in first}
+    theirs = {tree: (short, subject) for short, subject, tree in second}
     return [(ours[tree][1], ours[tree][0], theirs[tree][0]) for tree in ours.keys() & theirs.keys() if ours[tree][0] != theirs[tree][0]]
 
 
@@ -210,6 +210,31 @@ def only_in(first: list[tuple[str, str, str]], second: list[tuple[str, str, str]
     """
     theirs = {subject for _, subject, _ in second}
     return [subject for _, subject, _ in first if subject not in theirs]
+
+
+@dataclass(frozen=True)
+class Comparison:
+    """Where two built repos part company, and the work that separates them.
+
+    Read from git once, so the text report and `compare --json` show the same differences.
+    """
+
+    level: Sameness
+    rehomed: list[tuple[str, str, str]]
+    """(subject, hash in the first, hash in the second) for work both hold under different hashes."""
+    only_in_first: list[str]
+    only_in_second: list[str]
+
+
+def comparison(first: Path, second: Path, level: Sameness) -> Comparison:
+    """Read each built repo's commits once, and derive every difference the reports show."""
+    first_commits, second_commits = commit_list(first), commit_list(second)
+    return Comparison(
+        level=level,
+        rehomed=rehomed(first_commits, second_commits),
+        only_in_first=only_in(first_commits, second_commits),
+        only_in_second=only_in(second_commits, first_commits),
+    )
 
 
 def shared_trees(first: Path, second: Path) -> tuple[set[str], set[str]]:

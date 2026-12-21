@@ -170,6 +170,8 @@ def test_comparing_two_scenarios_measures_both(tmp_path):
     report = json.loads(result.stdout)
     counts = {name: entry['counts'] for name, entry in report['scenarios'].items()}
     assert counts['merge-catch-up']['merges'] > counts['rebase-catch-up']['merges']
+    assert report['only_in']['merge-catch-up']
+    assert report['only_in']['rebase-catch-up'] == []
     assert (tmp_path / 'out' / 'rebase-catch-up' / '.git').is_dir()
     assert (tmp_path / 'out' / 'merge-catch-up' / '.git').is_dir()
 

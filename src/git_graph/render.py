@@ -7,7 +7,6 @@ a verdict naming where they diverge, and the hashes when nothing coarser will se
 """
 
 from dataclasses import fields
-from pathlib import Path
 
 from rich.columns import Columns
 from rich.console import Console
@@ -18,12 +17,10 @@ from rich.table import Table
 from rich.text import Text
 
 from git_graph.fingerprint import VERDICTS
+from git_graph.fingerprint import Comparison
 from git_graph.fingerprint import Counts
 from git_graph.fingerprint import Fingerprint
 from git_graph.fingerprint import Sameness
-from git_graph.fingerprint import commit_list
-from git_graph.fingerprint import only_in
-from git_graph.fingerprint import rehomed
 from git_graph.scenarios import Scenario
 from git_graph.scenarios import groups
 
@@ -99,7 +96,7 @@ def verdict_panel(level: Sameness, first: str, second: str) -> Panel:
     return Panel(body, title=f'{first} vs {second}', title_align='left', border_style=verdict.color)
 
 
-def difference_report(first: Path, second: Path, first_name: str, second_name: str, level: Sameness) -> RenderableType:
+def difference_report(compared: Comparison, first_name: str, second_name: str) -> RenderableType:
     """What actually differs, at whatever depth the verdict says is the interesting one.
 
     Nothing is printed for a coarse difference beyond the subjects, because at that depth the
@@ -107,14 +104,13 @@ def difference_report(first: Path, second: Path, first_name: str, second_name: s
     that separates two histories, which is exactly when someone needs to see it.
     """
     parts: list[RenderableType] = []
+    level = compared.level
     if level in (Sameness.counts, Sameness.topology, Sameness.trees):
-        first_commits, second_commits = commit_list(first), commit_list(second)
-        for name, here, there in ((first_name, first_commits, second_commits), (second_name, second_commits, first_commits)):
-            missing = only_in(here, there)
+        for name, missing in ((first_name, compared.only_in_first), (second_name, compared.only_in_second)):
             if missing:
                 parts.append(Text(f'only in {name}: ' + ', '.join(missing)))
     if level is Sameness.objects:
-        moved = rehomed(first, second)
+        moved = compared.rehomed
         table = Table(show_header=True, header_style='bold', box=None, pad_edge=False)
         table.add_column('same work, committed as')
         table.add_column(first_name)

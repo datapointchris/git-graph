@@ -19,9 +19,9 @@ from git_graph import __version__
 from git_graph import render
 from git_graph.fingerprint import VERDICTS
 from git_graph.fingerprint import Fingerprint
+from git_graph.fingerprint import comparison
 from git_graph.fingerprint import graph
 from git_graph.fingerprint import measure
-from git_graph.fingerprint import rehomed
 from git_graph.history import CommandFailed
 from git_graph.history import GitHistory
 from git_graph.history import SandboxRefused
@@ -305,6 +305,7 @@ def compare(
     prints = {name: fingerprint for name, (_, fingerprint, _) in built.items()}
     stops = {name: history.stops for name, (_, _, history) in built.items()}
     level = prints[first].level(prints[second])
+    compared = comparison(sandboxes[first], sandboxes[second], level)
 
     if as_json:
         print_json(
@@ -312,10 +313,8 @@ def compare(
                 'verdict': level.value,
                 'says': VERDICTS[level].says,
                 'scenarios': {name: prints[name].as_dict() | {'stops': stops[name]} for name in prints},
-                'rehomed': [
-                    {'subject': subject, first: ours, second: theirs}
-                    for subject, ours, theirs in rehomed(sandboxes[first], sandboxes[second])
-                ],
+                'rehomed': [{'subject': subject, first: ours, second: theirs} for subject, ours, theirs in compared.rehomed],
+                'only_in': {first: compared.only_in_first, second: compared.only_in_second},
             }
         )
         return
@@ -332,7 +331,7 @@ def compare(
         console.print(Text('stops: ' + ', '.join(f'{name} {count}' for name, count in stops.items())))
         console.print(Text('A stop is a conflict git handed back. The finished graph does not record any of them.'))
     console.print()
-    console.print(render.difference_report(sandboxes[first], sandboxes[second], first, second, level))
+    console.print(render.difference_report(compared, first, second))
     console.print()
     for name in prints:
         console.print(f'git -C {sandboxes[name]} log --graph --oneline --all')
