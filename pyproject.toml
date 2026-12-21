@@ -37,6 +37,10 @@ style = "semver"
 # A new commit or tag changes the version, so it has to invalidate uv's cache.
 [tool.uv]
 cache-keys = [{ file = "pyproject.toml" }, { git = { commit = true, tags = true } }]
+# `uv build` resolves the backend in the publish workflow. Each pin is a
+# released version, bumped with the other pins. [build-system] requires stays
+# open, so a consumer building the sdist is not held to these versions.
+build-constraint-dependencies = ["hatchling==1.33.0", "uv-dynamic-versioning==0.14.1"]
 
 [tool.forge]
 # Keys the shared toolchain standard owns, written by its generator.
