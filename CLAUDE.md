@@ -111,9 +111,9 @@ matters is the one in the repo.
 algebra and the walker. `render.py` deliberately wraps git's own `--graph` rather than laying out a
 DAG — the drawing you are shown is the one you will see in your own terminal.
 
-A flag never decides whether a command writes, which is why no `--dry-run` sits beside `show` and
-`build`. Stdout carries data only, so a build narrates to **stderr**, git's own stdout included,
-because `compare --json` has to parse.
+No flag on a `scenarios` command decides whether it writes, which is why no `--dry-run` sits beside
+`show` and `build`. Stdout carries data only, so a build narrates to **stderr**, git's own stdout
+included, because `compare --json` has to parse.
 
 `process.py` is the boundary: every subprocess in the package goes through it, including
 `fingerprint.py`'s reads of a built repo. There are no sanctioned exceptions, and a test asserts it.

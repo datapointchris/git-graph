@@ -48,8 +48,8 @@ git-graph scenarios build worktree-land              # builds into ./target, dra
 git-graph scenarios compare worktree-land commit-to-main --target pair   # proves it worked: IDENTICAL
 ```
 
-`show` is the dry run. `build` is the write. No flag decides whether a command writes, so there is
-no `--dry-run` to forget.
+`show` is the dry run. `build` is the write. No flag on a `scenarios` command decides whether it
+writes, so there is no `--dry-run` to forget.
 
 A target that already holds a build is rebuilt only after a yes. `--force` is that yes. Without a
 terminal, or under `--no-input`, `build` fails naming `--force` rather than asking. A non-empty
@@ -58,8 +58,9 @@ directory with no `.git-graph-sandbox` marker is refused before any question.
 `compare` gives each scenario a directory of its own name under its target. Here those are
 `pair/worktree-land` and `pair/commit-to-main`.
 
-Every command is a verb under one noun, `scenarios`. Any partial command run with no arguments
-prints its help, so the tree is walkable without this file.
+Every command that reads or builds a history is a verb under one noun, `scenarios`. `update` is the
+one command beside it. Any partial command run with no arguments prints its help, so the tree is
+walkable without this file.
 
 ## `scenarios list` and `show` — a scenario is a timeline of events, read without running it
 
