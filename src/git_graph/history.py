@@ -53,6 +53,13 @@ git refuses to commit without a `user.email`, and a fresh CI runner has none. Fi
 than borrowed, because a hash that depends on who ran it cannot be compared.
 """
 
+AUTHOR_IDENTITY = f'GIT_AUTHOR_NAME={SYNTHETIC_AUTHOR_NAME} GIT_AUTHOR_EMAIL={SYNTHETIC_AUTHOR_EMAIL}'
+COMMITTER_IDENTITY = f'GIT_COMMITTER_NAME={SYNTHETIC_AUTHOR_NAME} GIT_COMMITTER_EMAIL={SYNTHETIC_AUTHOR_EMAIL}'
+"""The same identity as each commit's own variables, because git ranks these above `user.name`.
+
+A caller who exports them, as some CI runners do, would otherwise sign every commit.
+"""
+
 BASE_DATE = dt.datetime(2026, 1, 1, 9, 0, tzinfo=dt.UTC)
 """Origin of the deterministic clock. Any fixed instant would do; this one reads plausibly."""
 
@@ -106,8 +113,8 @@ def git_verb(text: str) -> str | None:
     """The git subcommand a command line runs, or None for a line that does not start with git.
 
     It reads past the leading `NAME=value` assignments. Every line that creates a commit starts
-    with the dates it pins, as in `GIT_AUTHOR_DATE=... git commit`, so a prefix match finds none
-    of them.
+    with the identity and dates it pins, as in `GIT_AUTHOR_DATE=... git commit`, so a prefix match
+    finds none of them.
     """
     words = text.split()
     while words and ENVIRONMENT_ASSIGNMENT.fullmatch(words[0]):
@@ -334,17 +341,17 @@ class GitHistory:
         return moment.isoformat()
 
     def authored(self, text: str) -> str:
-        """Pin both dates: this command creates a commit that did not exist before."""
-        moment = self.stamp()
-        return f'GIT_AUTHOR_DATE={quoted(moment)} GIT_COMMITTER_DATE={quoted(moment)} {text}'
+        """Pin the author and the committer: this command creates a commit that did not exist before."""
+        moment = quoted(self.stamp())
+        return f'{AUTHOR_IDENTITY} GIT_AUTHOR_DATE={moment} {COMMITTER_IDENTITY} GIT_COMMITTER_DATE={moment} {text}'
 
     def committed(self, text: str) -> str:
-        """Pin only the committer date: this command replays commits that keep their author.
+        """Pin only the committer: this command replays commits that keep their author.
 
         Which is what makes a replayed commit's new hash attributable to its new parent — the
         author half of its identity is carried over exactly as a real rebase carries it.
         """
-        return f'GIT_COMMITTER_DATE={quoted(self.stamp())} {text}'
+        return f'{COMMITTER_IDENTITY} GIT_COMMITTER_DATE={quoted(self.stamp())} {text}'
 
     def write_commands_to_file(self, filename: str = SCRIPT_NAME) -> None:
         lines = [SCRIPT_PREAMBLE]
@@ -542,10 +549,13 @@ class GitHistory:
         probe to count. Or it can refuse a commit whose changes were all discarded, which is
         what resolving toward the trunk produces, and which leaves no unmerged path. Skipping on
         every failure would discard the next conflict unresolved and uncounted.
+
+        `--continue` and `--skip` each go on to replay the commits that remain, so both are pinned.
         """
         resolve = self.take_side(resolution)
         stopped_again = '[ -n "$(git diff --name-only --diff-filter=U)" ]'
-        continue_or_skip = f'{self.committed("git -c core.editor=true rebase --continue")} || {stopped_again} || git rebase --skip'
+        pinned_git = self.committed('git')
+        continue_or_skip = f'{pinned_git} -c core.editor=true rebase --continue || {stopped_again} || {pinned_git} rebase --skip'
         for _ in range(rounds):
             self.probe_stop(self.REBASE_IN_PROGRESS)
             self.command(f'if {self.REBASE_IN_PROGRESS}; then {resolve}; {continue_or_skip}; fi', tolerate_failure=True)

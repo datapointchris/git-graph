@@ -47,16 +47,17 @@ Ways to break it silently. `tests/test_history.py` pins reading the wall clock a
 branch in a commit message. No test names randomness or set iteration, so check for those by
 hand:
 
-- **Reading the wall clock.** `authored()` and `committed()` pin `GIT_AUTHOR_DATE` and
-  `GIT_COMMITTER_DATE`. Any command that creates a commit without going through one of them takes
-  the current time and its hash stops being reproducible.
+- **Reading the wall clock or the caller's identity.** `authored()` and `committed()` pin git's
+  `GIT_AUTHOR_*` and `GIT_COMMITTER_*` name, email and date. Any command that creates a commit
+  without going through one of them takes the current time and whatever identity the caller
+  exports, and its hash stops being reproducible.
 - **Naming a branch in a commit message.** A commit made on a branch and fast-forwarded onto the
   trunk *is* the same commit. Put the branch in the message and it stops being one, which is
   exactly the fact `worktree-land` vs `commit-to-main` exists to demonstrate.
 - **Randomness.** No faker, `random` or `uuid4` in anything that feeds a command.
 - **Iterating a set.** Merge flags are sorted before rendering, for the same reason.
 
-`committed()` pins only the committer date, because a replay keeps its author. That is what makes
+`committed()` pins only the committer, because a replay keeps its author. That is what makes
 a rebased commit's new hash attributable to its new parent rather than to the clock.
 
 ## Scenarios are a name and a timeline, and options live on the event

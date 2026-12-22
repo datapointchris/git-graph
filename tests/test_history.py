@@ -38,13 +38,13 @@ def test_init_creates_a_remote_to_push_at():
     assert [text for text in texts(history) if text.startswith('git remote add')]
 
 
-def test_a_commit_pins_both_dates():
-    """A hash that moves with the wall clock cannot be compared against anything."""
+def test_a_commit_pins_its_dates_and_its_identity():
+    """A hash that moves with the wall clock, or with who ran the build, cannot be compared against anything."""
     history = GitHistory()
     history.commit('work')
     commit = next(text for text in texts(history) if 'git commit' in text)
-    assert 'GIT_AUTHOR_DATE=' in commit
-    assert 'GIT_COMMITTER_DATE=' in commit
+    pinned = {word.split('=')[0] for word in commit.split('git commit')[0].split()}
+    assert pinned == {f'GIT_{role}_{part}' for role in ('AUTHOR', 'COMMITTER') for part in ('NAME', 'EMAIL', 'DATE')}
 
 
 def test_the_clock_advances_so_two_commits_are_never_the_same_instant():
@@ -109,7 +109,7 @@ def test_catch_up_never_writes_a_commit_of_its_own():
 
 
 def test_an_interactive_build_pauses_at_a_commit_whose_dates_are_pinned():
-    """Every commit line starts with `GIT_AUTHOR_DATE=`, so matching its first word pauses nowhere."""
+    """Every commit line starts with the variables it pins, so matching its first word pauses nowhere."""
     history = GitHistory()
     history.init_git_repo()
     paused = [command.text for command in history.commands if command.pauses]
