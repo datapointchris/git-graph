@@ -25,6 +25,7 @@ from git_graph.fingerprint import measure
 from git_graph.history import CommandFailed
 from git_graph.history import GitHistory
 from git_graph.history import SandboxRefused
+from git_graph.history import TargetUnusable
 from git_graph.history import is_sandbox
 from git_graph.history import messages
 from git_graph.history import refuse_unsafe_target
@@ -136,6 +137,11 @@ def scenario_record(scenario: Scenario) -> dict:
     }
 
 
+def unusable_target(error: TargetUnusable) -> typer.BadParameter:
+    """The usage error for a target the filesystem refuses, whether checking it or creating it failed."""
+    return typer.BadParameter(f'{error}; pass --target an empty or new directory that you can write to')
+
+
 def confirm_destroying(target: Path, force: bool, no_input: bool) -> None:
     """Refuse a target that is not a sandbox, and gate a rebuild of one that already holds a build.
 
@@ -147,6 +153,8 @@ def confirm_destroying(target: Path, force: bool, no_input: bool) -> None:
         refuse_unsafe_target(target)
     except SandboxRefused as error:
         raise typer.BadParameter(f'{error}; pass --target an empty or new directory') from error
+    except TargetUnusable as error:
+        raise unusable_target(error) from error
     if force or not is_sandbox(target):
         return
     if not prompting_allowed(no_input):
@@ -162,7 +170,8 @@ def build_into(scenario: Scenario, target: Path, interactive: bool = False) -> t
     A refusal here is the cleanup after an interrupt finding no sandbox marker, so it ends the
     run rather than asking for a different flag. A command that fails where the run does not
     tolerate failure ends it too, leaving the sandbox as far as it got. A graph drawn from that
-    sandbox would not be the history the scenario describes.
+    sandbox would not be the history the scenario describes. A target that cannot be created is a
+    usage error, because nothing has run and another `--target` would work.
     """
     try:
         with GitHistory(target_dir=target, interactive=interactive) as history:
@@ -170,6 +179,8 @@ def build_into(scenario: Scenario, target: Path, interactive: bool = False) -> t
             history.write_commands_to_file()
             history.execute_commands()
             sandbox = history.target_dir
+    except TargetUnusable as error:
+        raise unusable_target(error) from error
     except (SandboxRefused, CommandFailed) as error:
         messages.print(f'git-graph: {error}')
         raise typer.Exit(1) from error

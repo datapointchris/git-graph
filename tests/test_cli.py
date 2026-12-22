@@ -103,6 +103,17 @@ def test_a_target_holding_other_work_is_a_usage_error(tmp_path):
     assert not (target / SANDBOX_MARKER).exists()
 
 
+def test_a_target_that_is_a_file_is_a_usage_error(tmp_path):
+    """`build` meets the file when it checks the target, and `compare` when it creates a directory under it."""
+    target = tmp_path / 'notes.txt'
+    target.touch()
+
+    built = run('scenarios', 'build', 'squash-land', '--target', str(target))
+    compared = run('scenarios', 'compare', 'worktree-land', 'commit-to-main', '--target', str(target))
+
+    assert (built.returncode, compared.returncode) == (2, 2)
+
+
 def test_refusing_a_rebuild_names_the_flag_that_would_allow_it(tmp_path):
     """Asserted at the source: the same message read back off stderr is rich's rendering of it,
     which colors the flag into `-` plus `-force` on a runner and not on a workstation."""

@@ -143,6 +143,22 @@ class SandboxRefused(Exception):
     """
 
 
+class TargetUnusable(Exception):
+    """A target the filesystem will not let a build check, create or mark.
+
+    Separate from `SandboxRefused`, because no work is at risk here: the path itself is wrong.
+    """
+
+    def __init__(self, target: Path, error: OSError):
+        if isinstance(error, NotADirectoryError):
+            # The error names the path that was asked for, which may sit below the file in the way.
+            blocking = next((path for path in (target, *target.parents) if path.exists() and not path.is_dir()), target)
+            reason = f'{"it" if blocking == target else blocking} is not a directory'
+        else:
+            reason = f'{error.strerror or error}: {error.filename or target}'
+        super().__init__(f'cannot build in {target}: {reason}')
+
+
 class CommandFailed(Exception):
     """A queued command exited nonzero where the run does not tolerate failure.
 
@@ -190,7 +206,11 @@ def refuse_unsafe_target(target_dir: Path) -> Path:
     checkout = project_root()
     if checkout is not None and (target == checkout or target in checkout.parents):
         raise SandboxRefused(f'refusing to use {target} as a sandbox: it holds real work')
-    if target.exists() and any(target.iterdir()) and not is_sandbox(target):
+    try:
+        holds_other_files = target.exists() and any(target.iterdir()) and not is_sandbox(target)
+    except OSError as error:
+        raise TargetUnusable(target, error) from error
+    if holds_other_files:
         raise SandboxRefused(f'refusing to use {target} as a sandbox: it is not empty and carries no {SANDBOX_MARKER}')
     return target
 
@@ -198,8 +218,11 @@ def refuse_unsafe_target(target_dir: Path) -> Path:
 def prepare_sandbox(target_dir: Path) -> Path:
     """Resolve the target directory, refuse it if it holds real work, then create and mark it."""
     target = refuse_unsafe_target(target_dir)
-    target.mkdir(parents=True, exist_ok=True)
-    (target / SANDBOX_MARKER).touch()
+    try:
+        target.mkdir(parents=True, exist_ok=True)
+        (target / SANDBOX_MARKER).touch()
+    except OSError as error:
+        raise TargetUnusable(target, error) from error
     return target
 
 
