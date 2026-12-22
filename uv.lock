@@ -143,7 +143,6 @@ wheels = [
 name = "git-graph"
 source = { editable = "." }
 dependencies = [
-    { name = "colorama" },
     { name = "pyselfupdate", extra = ["typer"] },
     { name = "rich" },
     { name = "typer" },
@@ -160,7 +159,6 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "colorama", specifier = ">=0.4.6" },
     { name = "pyselfupdate", extras = ["typer"], specifier = ">=0.5.4" },
     { name = "rich", specifier = ">=13.0" },
     { name = "typer", specifier = ">=0.12" },

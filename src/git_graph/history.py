@@ -23,10 +23,16 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-from colorama import Fore
-from colorama import Style
+from rich.console import Console
+from rich.text import Text
 
 from git_graph import process
+
+messages = Console(stderr=True, highlight=False)
+"""Everything the tool says to a person beside its data: a run's narration, its prompt and its refusals.
+
+One console decides once whether stderr takes color, so a pipe and `NO_COLOR` get plain text.
+"""
 
 DEFAULT_BRANCH = 'main'
 """The trunk every generated history branches from and lands on.
@@ -380,7 +386,8 @@ class GitHistory:
             # All of it on stderr: a run's narration is progress, not the tool's data output,
             # and a caller asking a build for --json has to be able to parse stdout. git's own
             # stdout is captured and relayed here rather than inherited, for the same reason.
-            print(f'{Fore.BLUE}{command.text}{Style.RESET_ALL}', file=sys.stderr, flush=True)
+            # Text rather than markup, because a shell test's brackets are not style tags.
+            messages.print(Text(command.text, style='blue'), soft_wrap=True)
             completed = process.run(command.text, capture_stdout=True)
             if completed.stdout:
                 print(completed.stdout, end='', file=sys.stderr, flush=True)
@@ -389,22 +396,22 @@ class GitHistory:
             if result.exit_code and not command.tolerate_failure:
                 raise CommandFailed(result)
 
-        user_prompt = f'{Fore.GREEN}[Enter]{Style.RESET_ALL} for next commit, {Fore.GREEN}"finish"{Style.RESET_ALL} to run the rest: '
+        user_prompt = Text.assemble(('[Enter]', 'green'), ' for next commit, ', ('"finish"', 'green'), ' to run the rest: ')
         try:
             if self.interactive:
                 stepping = True
                 for command in self.commands:
                     run(command)
                     if stepping and command.pauses:
-                        stepping = input(user_prompt).strip() != 'finish'
+                        stepping = messages.input(user_prompt).strip() != 'finish'
             else:
                 for command in self.commands:
                     run(command)
         except KeyboardInterrupt:
-            print(f'\n{Fore.RED}User CANCELED{Style.RESET_ALL}', file=sys.stderr)
-            print(f'{Fore.YELLOW}Cleaning Repo...{Style.RESET_ALL}', file=sys.stderr)
+            messages.print('\nUser CANCELED', style='red')
+            messages.print('Cleaning Repo...', style='yellow')
             self.delete_repo(execute=True)
-            print(f'{Fore.GREEN}Done, Exiting{Style.RESET_ALL}', file=sys.stderr)
+            messages.print('Done, Exiting', style='green')
         return self.results
 
     @property

@@ -26,6 +26,7 @@ from git_graph.history import CommandFailed
 from git_graph.history import GitHistory
 from git_graph.history import SandboxRefused
 from git_graph.history import is_sandbox
+from git_graph.history import messages
 from git_graph.history import refuse_unsafe_target
 from git_graph.scenarios import SCENARIOS
 from git_graph.scenarios import Scenario
@@ -85,7 +86,6 @@ scenarios_app = typer.Typer(
 app.add_typer(scenarios_app, name='scenarios')
 
 console = Console(highlight=False)
-messages = Console(stderr=True, highlight=False)
 
 
 # Declared on each command that can prompt, and on no command that never asks anything.
