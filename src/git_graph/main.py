@@ -45,15 +45,17 @@ ROOT_HELP = (
     '\n\n'
     '`show` and `build` read the same timeline. `show` runs nothing, and `--commands` adds every '
     'command a build would run. `build` destroys and rebuilds its `--target` directory, and only '
-    'one carrying a .git-graph-sandbox marker.'
+    'one carrying a `.git-graph-sandbox` marker.'
     '\n\n'
-    'Examples:\n'
-    '  git-graph scenarios list                                  pick a scenario\n'
-    '  git-graph scenarios show worktree-land --commands         what a build runs\n'
-    '  git-graph scenarios build worktree-land                   draw its graph\n'
-    '  git-graph scenarios compare worktree-land commit-to-main  where two differ'
+    'Examples:\n\n'
+    '```text\n'
+    'git-graph scenarios list                                  pick a scenario\n'
+    'git-graph scenarios show worktree-land --commands         what a build runs\n'
+    'git-graph scenarios build worktree-land                   draw its graph\n'
+    'git-graph scenarios compare worktree-land commit-to-main  where two differ\n'
+    '```'
     '\n\n'
-    'Run any partial command with no arguments or --help to see what comes next.'
+    'Run any partial command with no arguments or `--help` to see what comes next.'
 )
 
 DEFAULT_TARGET = Path('target')
@@ -61,17 +63,23 @@ DEFAULT_TARGET = Path('target')
 # One config for `update` and the notice, so the notice never names a release `update` would not install.
 UPDATE_CONFIG = Config(tool='git-graph', owner='datapointchris')
 
-app = typer.Typer(name='git-graph', no_args_is_help=True, help=ROOT_HELP)
+# Markdown joins the lines of a paragraph, so prose reflows to the terminal's width and each
+# examples block sits in a fence to keep its lines. A fence wraps a long line to its left edge, so
+# a purpose that does not fit beside its command in 80 columns goes on a line above it.
+app = typer.Typer(name='git-graph', no_args_is_help=True, help=ROOT_HELP, rich_markup_mode='markdown')
 scenarios_app = typer.Typer(
     name='scenarios',
     no_args_is_help=True,
+    rich_markup_mode='markdown',
     help=(
         'Named scenarios, the histories they build, and what separates two of them.'
         '\n\n'
-        'Examples:\n'
-        '  git-graph scenarios list                                  pick a scenario\n'
-        '  git-graph scenarios build worktree-land                   draw its graph\n'
-        '  git-graph scenarios compare worktree-land commit-to-main  where two differ'
+        'Examples:\n\n'
+        '```text\n'
+        'git-graph scenarios list                                  pick a scenario\n'
+        'git-graph scenarios build worktree-land                   draw its graph\n'
+        'git-graph scenarios compare worktree-land commit-to-main  where two differ\n'
+        '```'
     ),
 )
 app.add_typer(scenarios_app, name='scenarios')
@@ -198,8 +206,11 @@ def update(
     uv recorded at install, or the git repository at the release's tag.
 
     Examples:
-      git-graph update            install the newest release
-      git-graph update --check    only say whether one is available
+
+    ```text
+    git-graph update            install the newest release
+    git-graph update --check    only say whether one is available
+    ```
     """
     run_update(UPDATE_CONFIG, check_only=check_only)
 
@@ -211,8 +222,11 @@ def list_scenarios(
     """List every scenario, grouped by what looking at it teaches.
 
     Examples:
-      git-graph scenarios list           pick a scenario to read or build
-      git-graph scenarios list --json    every scenario with its timeline
+
+    ```text
+    git-graph scenarios list           pick a scenario to read or build
+    git-graph scenarios list --json    every scenario with its timeline
+    ```
     """
     if as_json:
         print_json([scenario_record(scenario) for scenario in SCENARIOS])
@@ -229,8 +243,14 @@ def show(
     """Show a scenario's timeline, and optionally every command it would run. Runs nothing.
 
     Examples:
-      git-graph scenarios show worktree-land               its timeline
-      git-graph scenarios show worktree-land --commands    every command a build runs
+
+    ```text
+    # its timeline
+    git-graph scenarios show worktree-land
+
+    # every command a build runs
+    git-graph scenarios show worktree-land --commands
+    ```
     """
     scenario = resolve(name)
     if as_json:
@@ -258,9 +278,17 @@ def build(
     """Build a scenario into a sandbox and show the graph it produced.
 
     Examples:
-      git-graph scenarios build worktree-land                  draw its graph in ./target
-      git-graph scenarios build worktree-land --interactive    pause at each commit and merge
-      git-graph scenarios build worktree-land --force          rebuild without asking
+
+    ```text
+    # draw its graph in ./target
+    git-graph scenarios build worktree-land
+
+    # pause at each commit and merge
+    git-graph scenarios build worktree-land --interactive
+
+    # rebuild without asking
+    git-graph scenarios build worktree-land --force
+    ```
     """
     scenario = resolve(name)
     if interactive and not prompting_allowed():
@@ -291,8 +319,14 @@ def compare(
     """Build two scenarios side by side and report the first level at which they differ.
 
     Examples:
-      git-graph scenarios compare worktree-land commit-to-main           where two differ
-      git-graph scenarios compare worktree-land commit-to-main --json    the verdict as data
+
+    ```text
+    # where two differ
+    git-graph scenarios compare worktree-land commit-to-main
+
+    # the verdict as data
+    git-graph scenarios compare worktree-land commit-to-main --json
+    ```
     """
     if first == second:
         raise typer.BadParameter('compare two different scenarios; building one twice answers nothing')
