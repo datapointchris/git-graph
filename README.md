@@ -52,8 +52,8 @@ git-graph scenarios compare worktree-land commit-to-main --target pair   # prove
 writes, so there is no `--dry-run` to forget.
 
 A target that already holds a build is rebuilt only after a yes. `--force` is that yes. Without a
-terminal, or under `--no-input`, `build` fails naming `--force` rather than asking. A non-empty
-directory with no `.git-graph-sandbox` marker is refused before any question.
+terminal, or with `--no-input`, `build` and `compare` fail naming `--force` rather than asking. A
+non-empty directory with no `.git-graph-sandbox` marker is refused before any question.
 
 `compare` gives each scenario a directory of its own name under its target. Here those are
 `pair/worktree-land` and `pair/commit-to-main`.

@@ -111,14 +111,14 @@ def test_refusing_a_rebuild_names_the_flag_that_would_allow_it(tmp_path):
     (target / SANDBOX_MARKER).touch()
 
     with pytest.raises(typer.BadParameter, match='--force'):
-        confirm_destroying(target, force=False)
+        confirm_destroying(target, force=False, no_input=False)
 
 
 def test_an_empty_target_is_rebuilt_without_asking(tmp_path):
     target = tmp_path / 'sandbox'
     target.mkdir()
 
-    confirm_destroying(target, force=False)
+    confirm_destroying(target, force=False, no_input=False)
 
 
 def test_force_rebuilds_an_existing_sandbox(tmp_path):

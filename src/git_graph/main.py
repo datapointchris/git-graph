@@ -88,14 +88,12 @@ console = Console(highlight=False)
 messages = Console(stderr=True, highlight=False)
 
 
-class Interactivity:
-    """Whether prompting is allowed at all, set once by the root callback."""
-
-    no_input = False
+# Declared on each command that can prompt, and on no command that never asks anything.
+NoInput = Annotated[bool, typer.Option('--no-input', help='Never prompt; fail naming the flag that would have answered.')]
 
 
-def prompting_allowed() -> bool:
-    return not Interactivity.no_input and sys.stdin.isatty()
+def prompting_allowed(no_input: bool) -> bool:
+    return not no_input and sys.stdin.isatty()
 
 
 def print_json(data: object) -> None:
@@ -138,7 +136,7 @@ def scenario_record(scenario: Scenario) -> dict:
     }
 
 
-def confirm_destroying(target: Path, force: bool) -> None:
+def confirm_destroying(target: Path, force: bool, no_input: bool) -> None:
     """Refuse a target that is not a sandbox, and gate a rebuild of one that already holds a build.
 
     A target with no marker holds no build. Absent or empty, it has nothing to lose and needs no
@@ -151,7 +149,7 @@ def confirm_destroying(target: Path, force: bool) -> None:
         raise typer.BadParameter(f'{error}; pass --target an empty or new directory') from error
     if force or not is_sandbox(target):
         return
-    if not prompting_allowed():
+    if not prompting_allowed(no_input):
         raise typer.BadParameter(f'{target} already holds a build; pass --force to rebuild it')
     if not typer.confirm(f'Destroy and rebuild {target}?'):
         messages.print('Nothing built.')
@@ -185,12 +183,7 @@ def root(
         bool | None,
         typer.Option('--version', callback=show_version, is_eager=True, help='Show the installed version and exit.'),
     ] = None,
-    no_input: Annotated[
-        bool,
-        typer.Option('--no-input', help='Never prompt; fail naming the flag that would have answered.'),
-    ] = False,
 ) -> None:
-    Interactivity.no_input = no_input
     # `update` is already installing the release the notice would name.
     if ctx.invoked_subcommand != 'update':
         notify(UPDATE_CONFIG)
@@ -273,6 +266,7 @@ def build(
     target: Annotated[Path, typer.Option('--target', help='Directory to destroy and rebuild.')] = DEFAULT_TARGET,
     interactive: Annotated[bool, typer.Option('--interactive', help='Step through, pausing at each commit and merge.')] = False,
     force: Annotated[bool, typer.Option('--force', help='Rebuild a directory that already holds a build, without asking.')] = False,
+    no_input: NoInput = False,
     as_json: Annotated[bool, typer.Option('--json', help='Output as JSON to stdout.')] = False,
 ) -> None:
     """Build a scenario into a sandbox and show the graph it produced.
@@ -291,9 +285,9 @@ def build(
     ```
     """
     scenario = resolve(name)
-    if interactive and not prompting_allowed():
+    if interactive and not prompting_allowed(no_input):
         raise typer.BadParameter('--interactive needs a terminal; drop it to run the whole scenario through')
-    confirm_destroying(target, force)
+    confirm_destroying(target, force, no_input)
     sandbox, fingerprint, history = build_into(scenario, target, interactive=interactive)
 
     if as_json:
@@ -314,6 +308,7 @@ def compare(
     second: Annotated[str, typer.Argument(help='The scenario to build beside it.')],
     target: Annotated[Path, typer.Option('--target', help='Directory to hold both builds, one per scenario.')] = DEFAULT_TARGET,
     force: Annotated[bool, typer.Option('--force', help='Rebuild directories that already hold a build, without asking.')] = False,
+    no_input: NoInput = False,
     as_json: Annotated[bool, typer.Option('--json', help='Output as JSON to stdout.')] = False,
 ) -> None:
     """Build two scenarios side by side and report the first level at which they differ.
@@ -332,7 +327,7 @@ def compare(
         raise typer.BadParameter('compare two different scenarios; building one twice answers nothing')
     scenarios = [resolve(first), resolve(second)]
     for scenario in scenarios:
-        confirm_destroying(target / scenario.name, force)
+        confirm_destroying(target / scenario.name, force, no_input)
 
     built = {scenario.name: build_into(scenario, target / scenario.name) for scenario in scenarios}
     sandboxes = {name: sandbox for name, (sandbox, _, _) in built.items()}
