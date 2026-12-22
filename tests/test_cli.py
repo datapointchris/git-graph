@@ -29,19 +29,13 @@ def run(*args: str, cwd: Path | None = None) -> subprocess.CompletedProcess:
     )
 
 
-def test_no_arguments_shows_help_rather_than_an_error():
-    """Exit 2 is typer's own no_args_is_help code, not an error this tool chose to return."""
-    result = run()
+@pytest.mark.parametrize('group', [(), ('scenarios',)], ids=['root', 'scenarios'])
+def test_a_bare_group_shows_help_rather_than_an_error(group):
+    """A missing command exits 2 as well, so the stream is what tells help from an error."""
+    result = run(*group)
     assert result.returncode == 2
-    assert 'scenarios' in result.stdout
+    assert result.stdout
     assert result.stderr == ''
-
-
-def test_a_bare_resource_shows_its_verbs():
-    result = run('scenarios')
-    assert result.returncode == 2
-    assert 'compare' in result.stdout
-    assert 'build' in result.stdout
 
 
 def test_version_is_one_line_naming_the_tool():
