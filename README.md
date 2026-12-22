@@ -149,9 +149,10 @@ they differ**, going deeper only as long as it has to:
 | `identical` | the same repository, down to the hashes |
 
 The last two levels mean something only because the generator is deterministic. Every commit has
-fixed content and a fixed message. Its dates come from a clock that advances one minute per commit
-and never reads the system time. Two scenarios doing the same work produce identical hashes. A hash
-that does differ differs for a reason worth naming.
+fixed content and a fixed message. Its dates come from a clock that never reads the system time. The
+clock advances one minute per command that can write a commit, so the commits one rebase replays
+share a committer date. Two scenarios doing the same work produce identical hashes. A hash that does
+differ differs for a reason worth naming.
 
 `worktree-land` makes its commit on a branch and lands it by fast-forward. The build runs no
 `git worktree add`. A worktree shares the one object store, so a branch in the same checkout

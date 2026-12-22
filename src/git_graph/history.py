@@ -6,8 +6,9 @@ re-runnable script — and anything that shells out directly instead of appendin
 silently loses all three.
 
 Everything it emits is **deterministic**: fixed file content, fixed messages, and a clock
-that advances one minute per commit rather than reading the wall. Two scenarios doing the
-same work therefore produce byte-identical object hashes, which is the whole basis of
+that advances one minute per command that can write a commit, rather than reading the wall.
+The commits one rebase replays share a committer date. Two scenarios doing the same work
+therefore produce byte-identical object hashes, which is the whole basis of
 `scenarios compare` — without it, every comparison stops at "same shape" and can never
 answer whether two histories are the same *objects*. It is also what makes a rebase legible:
 the replayed commit gets a new hash because its parent changed, and for no other reason.
