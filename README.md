@@ -187,7 +187,8 @@ conflicts again.
 commit the branch made and leaves it empty.
 
 The timeline decides only whether resolution steps are needed. How many stops a run took is
-measured from git's exit codes, never predicted.
+measured, never predicted. Before each resolution step, the build checks whether git still has a
+rebase or merge in progress, and counts a stop when it does.
 
 ## GitHub's buttons are modeled by the shape they leave, not by their metadata
 

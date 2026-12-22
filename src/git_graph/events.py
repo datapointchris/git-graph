@@ -217,7 +217,8 @@ class Walker:
     steps are needed at all. It deliberately does not predict how many times git will stop:
     resolving a rebase in the branch's favor conflicts once and then applies cleanly, and the
     same rebase resolved the other way conflicts on every commit. The number of rounds emitted
-    is an upper bound; the number reported is what git's exit codes actually said.
+    is an upper bound; the number reported is how many times `GitHistory.probe_stop` found git
+    still waiting.
     """
 
     def __init__(self, history: GitHistory):

@@ -368,8 +368,8 @@ class GitHistory:
     def execute_commands(self) -> list[CommandResult]:
         """Run the queued commands, recording the exit code of each.
 
-        The exit codes are data: a conflict is a rebase that failed, and counting those is the
-        only way to report a cost the finished graph does not record. A command that exits
+        The exit codes are data: a stop is a `probe_stop` check that failed, and counting those is
+        the only way to report a cost the finished graph does not record. A command that exits
         nonzero without `tolerate_failure` raises `CommandFailed` and runs nothing after it. That
         is the same flag `write_commands_to_file` reads to append `|| true`, so the script and
         this loop stop at the same line.
