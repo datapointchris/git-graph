@@ -289,9 +289,7 @@ class Walker:
             case Merge():
                 self.history.merge(self.resolve_ref(event.source), self.resolve_ref(event.into), set(event.flags))
             case Abandon():
-                state = self.close(event.feature)
-                self.history.command(f'git checkout -q {TRUNK}')
-                self.history.command(f'git branch -D -q {state.branch}')
+                self.history.abandon(self.close(event.feature).branch)
             case Tag():
                 self.history.tag(event.name)
             case CherryPick():
@@ -332,10 +330,7 @@ class Walker:
 
     def restack(self, event: Restack) -> None:
         state = self.state_for(event.feature)
-        onto = self.resolve_ref(event.onto)
-        old_base = event.old_base or state.base_ref
-        self.history.command(f'git checkout -q {state.branch}')
-        self.history.command(self.history.committed(f'git rebase -q --onto {onto} {old_base} {state.branch}'))
+        self.history.restack(state.branch, onto=self.resolve_ref(event.onto), old_base=event.old_base or state.base_ref)
         state.absorbed = len(self.trunk_files)
 
     def land(self, event: Land) -> None:

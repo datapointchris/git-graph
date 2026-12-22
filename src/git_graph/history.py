@@ -561,6 +561,16 @@ class GitHistory:
         commit = self.authored(f'git commit -q --no-edit -m {quoted(message)}')
         self.command(f'if {self.MERGE_IN_PROGRESS}; then {resolve}; {commit}; fi', tolerate_failure=True)
 
+    def restack(self, branch: str, onto: str, old_base: str) -> None:
+        """Replay only the commits after `old_base` onto a new base, which drops the ones below it from the branch."""
+        self.checkout(branch)
+        self.command(self.committed(f'git rebase -q --onto {onto} {old_base} {branch}'))
+
+    def abandon(self, branch: str) -> None:
+        """Delete a branch that never landed, from the trunk because git refuses to delete the one checked out."""
+        self.checkout(DEFAULT_BRANCH)
+        self.command(f'git branch -D -q {branch}')
+
     def merge(self, source: str, into: str, flags: set[MergeFlags] | None = None) -> None:
         """git's own merge verb, as distinct from a landing. Flags sorted so two runs agree textually."""
         chosen = set(flags or ()) | {MergeFlags.no_edit}
