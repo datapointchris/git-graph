@@ -68,10 +68,10 @@ def test_a_cherry_pick_copies_content_under_a_new_hash(tmp_path, build):
 
 
 def test_a_revert_adds_an_inverse_rather_than_removing_anything(tmp_path, build):
-    sandbox, _, _ = build('revert', tmp_path / 'revert')
-    subjects = git(sandbox, 'log', '--format=%s', 'main')
-    assert 'the regression' in subjects
-    assert 'Revert' in subjects
+    """The initial commit, the regression, the work on top and the inverse all stay on the trunk."""
+    sandbox, fingerprint, _ = build('revert', tmp_path / 'revert')
+    assert 'the regression' in git(sandbox, 'log', '--format=%s', 'main').splitlines()
+    assert fingerprint.counts.commits == 4
 
 
 def test_an_abandoned_branch_leaves_its_commits_unreachable(tmp_path, build):

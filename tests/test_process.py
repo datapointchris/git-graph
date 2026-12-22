@@ -1,5 +1,6 @@
 """The subprocess boundary, and the guard that keeps it the only one."""
 
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -31,8 +32,9 @@ def test_streams_are_captured_only_when_asked_for():
 
 
 def test_check_raises_where_a_wrong_answer_would_be_worse_than_none():
-    with pytest.raises(Exception, match='exit status 3'):
+    with pytest.raises(subprocess.CalledProcessError) as raised:
         process.run('exit 3', check=True)
+    assert raised.value.returncode == 3
 
 
 def test_a_command_that_does_not_return_gives_up():
@@ -42,5 +44,5 @@ def test_a_command_that_does_not_return_gives_up():
     stdin that is already at EOF — every read returns instantly and the case cannot be staged
     from inside the suite. What is under test is that the ceiling exists and fires.
     """
-    with pytest.raises(Exception, match='timed out'):
+    with pytest.raises(subprocess.TimeoutExpired):
         process.run('sleep 5', timeout=1)
