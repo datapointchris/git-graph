@@ -9,7 +9,7 @@ requires-python = ">=3.13"
 dependencies = [
     "pyselfupdate[typer]>=0.5.4",
     "rich>=13.0",
-    "typer>=0.12",
+    "typer>=0.16.1",
 ]
 
 [project.scripts]
