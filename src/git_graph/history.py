@@ -303,7 +303,10 @@ class Command:
 
     @property
     def pauses(self) -> bool:
-        """Whether an interactive build stops after this line: after each commit and merge."""
+        """Whether an interactive build stops after this line: one whose git verb is in `PAUSE_VERBS`.
+
+        A conflict-resolution line opens with a shell `if`, so it names no git verb and no pause follows it.
+        """
         return git_verb(self.text) in PAUSE_VERBS
 
 

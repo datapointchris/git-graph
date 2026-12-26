@@ -275,7 +275,9 @@ def show(
 def build(
     name: Annotated[str, typer.Argument(help='Scenario name, as printed by `git-graph scenarios list`.')],
     target: Annotated[Path, typer.Option('--target', help='Directory to destroy and rebuild.')] = DEFAULT_TARGET,
-    interactive: Annotated[bool, typer.Option('--interactive', help='Step through, pausing at each commit and merge.')] = False,
+    interactive: Annotated[
+        bool, typer.Option('--interactive', help='Step through, pausing after each git commit, merge, rebase, cherry-pick or revert.')
+    ] = False,
     force: Annotated[bool, typer.Option('--force', help='Rebuild a directory that already holds a build, without asking.')] = False,
     no_input: NoInput = False,
     as_json: Annotated[bool, typer.Option('--json', help='Output as JSON to stdout.')] = False,
@@ -288,7 +290,7 @@ def build(
     # draw its graph in ./target
     git-graph scenarios build worktree-land
 
-    # pause at each commit and merge
+    # pause after each git line that writes history
     git-graph scenarios build worktree-land --interactive
 
     # rebuild without asking

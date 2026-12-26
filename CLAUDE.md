@@ -33,8 +33,8 @@ files is not safe to `rm -rf` inside either.
 
 `GitHistory` accumulates shell commands into `self.commands` and executes nothing until
 `execute_commands()`. That split is the whole design, and it is what gives the CLI its three modes:
-`show` prints the commands without running them, `build --interactive` pauses at each commit and
-merge, and every build writes the run to a re-runnable `git-commands.sh`. Anything new — a rebase
+`show` prints the commands without running them, `build --interactive` pauses after each git
+commit, merge, rebase, cherry-pick or revert line, and every build writes the run to a re-runnable `git-commands.sh`. Anything new — a rebase
 verb, a catch-up step — should add commands to that list rather than shelling out directly, or it
 silently loses all three modes.
 
