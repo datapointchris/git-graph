@@ -4,8 +4,8 @@ Every subprocess goes through `run`, and the three callers that need it want thr
 error postures — a generated command whose failure is data, a cleanup that reports nothing,
 and a read that must raise rather than return a wrong number. Those are arguments here rather
 than three separate calls to `subprocess.run`, because an undocumented boundary is one a later
-change walks straight past. `tests/test_process.py` asserts nothing else in the package starts
-a process.
+change walks straight past. ruff's banned-api, configured in `pyproject.toml`, refuses a process
+started anywhere else.
 
 The timeout is the part no caller would have added on its own. Every command here is a git
 operation on a small synthetic repo and finishes in milliseconds, so the only way one blocks

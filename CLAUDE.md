@@ -116,7 +116,8 @@ No flag on a `scenarios` command decides whether it writes, which is why no `--d
 included, because `compare --json` has to parse.
 
 `process.py` is the boundary: every subprocess in the package goes through it, including
-`fingerprint.py`'s reads of a built repo. There are no sanctioned exceptions, and a test asserts it.
+`fingerprint.py`'s reads of a built repo. There are no sanctioned exceptions in the package. ruff's banned-api in `pyproject.toml` holds it,
+and names each exempt file in `per-file-ignores`.
 The tests read git through the same door: `fingerprint.git_output` for a built sandbox, and
 `process.run` in `tests/conftest.py`. The one exception is running the CLI under test as a child
 process (`python -m git_graph`), which `tests/test_cli.py` and `tests/test_command_tree.py` do so

@@ -147,12 +147,26 @@ select = [
 ignore = [
     "SIM108",  # ternary operator — often less readable
 ]
+# banned-api below holds every process behind git_graph.process.
+extend-select = ["TID251"]
 
 [tool.ruff.lint.isort]
 force-single-line = true
 
 [tool.ruff.lint.per-file-ignores]
 "__init__.py" = ["F401"]
+"src/git_graph/process.py" = ["TID251"]  # the boundary itself
+"tests/test_cli.py" = ["TID251"]  # runs the CLI under test as a child process, to see stdout as a caller does
+"tests/test_command_tree.py" = ["TID251"]  # the same, for every read's --json
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"subprocess.run".msg = "Start a process through git_graph.process."
+"subprocess.Popen".msg = "Start a process through git_graph.process."
+"subprocess.call".msg = "Start a process through git_graph.process."
+"subprocess.check_call".msg = "Start a process through git_graph.process."
+"subprocess.check_output".msg = "Start a process through git_graph.process."
+"os.system".msg = "Start a process through git_graph.process."
+"os.popen".msg = "Start a process through git_graph.process."
 
 [tool.ruff.lint.flake8-import-conventions]
 banned-from = ["datetime", "pyspark.sql.functions", "pyspark.sql.types"]

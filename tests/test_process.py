@@ -1,18 +1,10 @@
-"""The subprocess boundary, and the guard that keeps it the only one."""
+"""The subprocess boundary. ruff's banned-api, in pyproject.toml, keeps it the only one."""
 
 import subprocess
-from pathlib import Path
 
 import pytest
 
 from git_graph import process
-
-
-def test_only_the_boundary_module_starts_a_process():
-    """An undocumented boundary is one a later change walks straight past, so a test holds it."""
-    package = Path(process.__file__).parent
-    offenders = [module.name for module in package.glob('*.py') if module.name != 'process.py' and 'subprocess.' in module.read_text()]
-    assert offenders == []
 
 
 def test_a_shell_string_runs_as_a_shell_line():
