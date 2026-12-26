@@ -159,7 +159,7 @@ def confirm_destroying(target: Path, force: bool, no_input: bool) -> None:
         return
     if not prompting_allowed(no_input):
         raise typer.BadParameter(f'{target} already holds a build; pass --force to rebuild it')
-    if not typer.confirm(f'Destroy and rebuild {target}?'):
+    if not typer.confirm(f'Destroy and rebuild {target}?', err=True):
         messages.print('Nothing built.')
         raise typer.Exit(1)
 
