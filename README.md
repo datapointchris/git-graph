@@ -34,9 +34,11 @@ Upgrade such an install by running the same command again with `--reinstall`. On
 the git repository, `git-graph --version` also prints the commit it was built from.
 
 `git-graph update` reinstalls the newest release over the current one. It refuses an install from a
-local checkout or from a branch, because neither carries a release version to compare. Every other
-command checks for a newer release at most once a day. When one exists, it prints one line after
-its own output. Setting `NO_AUTO_UPDATE` to any value turns that check off.
+local checkout or from a branch, because neither carries a release version to compare. On an
+install of a release, every other command checks for a newer release at most once a day. It checks
+only when stdout and stderr are both a terminal, and never under CI or for `--help`. When a newer
+release exists, the command prints one line after its own output. An install from a checkout or a
+branch never checks. Setting `NO_AUTO_UPDATE` to any value turns that check off.
 
 ## Starting from scratch
 
