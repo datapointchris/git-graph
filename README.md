@@ -16,7 +16,7 @@ Python 3.13 or later, with git on `PATH`.
 
 ```bash
 uv tool install --index https://pypi.ichrisbirch.com/simple/ git-graph   # the newest release
-git-graph --version                                                       # the version, and the commit it was built from
+git-graph --version                                                       # the version
 git-graph update --check                                                  # whether a newer release exists
 ```
 
@@ -30,7 +30,8 @@ uv tool install git+https://github.com/datapointchris/git-graph   # the latest c
 uv tool install .                                                  # from a checkout of this repository
 ```
 
-Upgrade such an install by running the same command again with `--reinstall`.
+Upgrade such an install by running the same command again with `--reinstall`. On an install from
+the git repository, `git-graph --version` also prints the commit it was built from.
 
 `git-graph update` reinstalls the newest release over the current one. It refuses an install from a
 local checkout or from a branch, because neither carries a release version to compare. Every other
