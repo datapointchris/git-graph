@@ -177,8 +177,8 @@ def test_comparing_two_scenarios_measures_both(tmp_path):
     assert counts['merge-catch-up']['merges'] > counts['rebase-catch-up']['merges']
     assert report['only_in']['merge-catch-up']
     assert report['only_in']['rebase-catch-up'] == []
-    assert (tmp_path / 'out' / 'rebase-catch-up' / '.git').is_dir()
-    assert (tmp_path / 'out' / 'merge-catch-up' / '.git').is_dir()
+    for entry in report['scenarios'].values():
+        assert (Path(entry['sandbox']) / '.git').is_dir()
 
 
 def test_compare_draws_both_graphs_and_what_only_one_holds(tmp_path):

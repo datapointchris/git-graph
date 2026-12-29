@@ -357,7 +357,7 @@ def compare(
             {
                 'verdict': level.value,
                 'says': VERDICTS[level].says,
-                'scenarios': {name: prints[name].as_dict() | {'stops': stops[name]} for name in prints},
+                'scenarios': {name: prints[name].as_dict() | {'stops': stops[name], 'sandbox': str(sandboxes[name])} for name in prints},
                 'rehomed': [{'subject': subject, first: ours, second: theirs} for subject, ours, theirs in compared.rehomed],
                 'only_in': {first: compared.only_in_first, second: compared.only_in_second},
             }
