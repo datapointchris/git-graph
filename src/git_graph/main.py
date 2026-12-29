@@ -306,7 +306,10 @@ def build(
     if as_json:
         print_json(fingerprint.as_dict() | {'stops': history.stops, 'sandbox': str(sandbox)})
         return
-    console.print(render.graph_panel(graph(sandbox), f'{scenario.name} — {scenario.teaches}'))
+    # The teaching line goes above the panel rather than in its title, because a title is cut to
+    # one line and this text wraps to the terminal.
+    console.print(f'[bold]{scenario.name}[/bold] — {scenario.teaches}')
+    console.print(render.graph_panel(graph(sandbox), scenario.name))
     console.print()
     console.print(render.counts_table({scenario.name: fingerprint}))
     console.print()
