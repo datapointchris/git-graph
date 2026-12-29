@@ -143,17 +143,12 @@ git-graph scenarios compare rebase-catch-up no-catch-up          # TOPOLOGY: the
 ```
 
 `compare` builds two scenarios into sandboxes of their own. It reports the **first level at which
-they differ**, going deeper only as long as it has to:
+they differ**, going deeper only as long as it has to. The levels run from the coarsest, how much
+is there, down to `identical`. `VERDICTS` in
+[src/git_graph/fingerprint.py](src/git_graph/fingerprint.py) declares each level in that order,
+with the sentence `compare` prints for it.
 
-| level | means |
-| --- | --- |
-| `counts` | different sizes |
-| `topology` | same numbers, different graph |
-| `trees` | same graph, different content |
-| `objects` | same content, different commit hashes — the work was replayed, not moved |
-| `identical` | the same repository, down to the hashes |
-
-The last two levels mean something only because the generator is deterministic. Every commit has
+`objects` and `identical` mean something only because the generator is deterministic. Every commit has
 fixed content and a fixed message. Its dates come from a clock that never reads the system time. The
 clock advances one minute per command that can write a commit, so the commits one rebase replays
 share a committer date. Two scenarios doing the same work produce identical hashes. A hash that does
