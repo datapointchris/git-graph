@@ -171,7 +171,9 @@ def build_into(scenario: Scenario, target: Path, interactive: bool = False) -> t
     run rather than asking for a different flag. A command that fails where the run does not
     tolerate failure ends it too, leaving the sandbox as far as it got. A graph drawn from that
     sandbox would not be the history the scenario describes. A target that cannot be created is a
-    usage error, because nothing has run and another `--target` would work.
+    usage error, because nothing has run and another `--target` would work. An interrupt ends the
+    run with 130 once the half-built repository is removed, so `compare` never starts its second
+    build.
     """
     try:
         with GitHistory(target_dir=target, interactive=interactive) as history:
@@ -184,6 +186,10 @@ def build_into(scenario: Scenario, target: Path, interactive: bool = False) -> t
     except (SandboxRefused, CommandFailed) as error:
         messages.print(f'git-graph: {error}')
         raise typer.Exit(1) from error
+    except KeyboardInterrupt as error:
+        # The leading newline ends the line the interrupt left open, such as the stepping prompt.
+        messages.print(f'\ngit-graph: canceled; removed the partial repository in {target}')
+        raise typer.Exit(130) from error
     return sandbox, measure(sandbox), history
 
 

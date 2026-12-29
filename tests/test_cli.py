@@ -13,8 +13,10 @@ from pathlib import Path
 import pytest
 import typer
 
+from git_graph import process
 from git_graph.history import SANDBOX_MARKER
 from git_graph.history import SCRIPT_NAME
+from git_graph.main import build_into
 from git_graph.main import confirm_destroying
 from git_graph.main import resolve
 from git_graph.scenarios import SCENARIOS
@@ -142,6 +144,25 @@ def test_interactive_without_a_terminal_is_a_usage_error(tmp_path):
 
     assert result.returncode == 2
     assert not target.exists()
+
+
+def test_an_interrupted_build_exits_130_without_its_repository(tmp_path, monkeypatch):
+    """Ctrl-C lands in whichever command is running. Here it is the first commit."""
+    target = tmp_path / 'sandbox'
+    run_command = process.run
+
+    def interrupted_at_commit(command, **options):
+        if isinstance(command, str) and 'git commit' in command:
+            raise KeyboardInterrupt
+        return run_command(command, **options)
+
+    monkeypatch.setattr(process, 'run', interrupted_at_commit)
+
+    with pytest.raises(typer.Exit) as ended:
+        build_into(resolve('squash-land'), target)
+
+    assert ended.value.exit_code == 130
+    assert not (target / '.git').exists()
 
 
 def test_a_build_keeps_its_narration_off_stdout(tmp_path):

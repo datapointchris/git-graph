@@ -434,10 +434,10 @@ class GitHistory:
                 for command in self.commands:
                     run(command)
         except KeyboardInterrupt:
-            messages.print('\nUser CANCELED', style='red')
-            messages.print('Cleaning Repo...', style='yellow')
+            # A half-run history is not the scenario, so it goes, and the interrupt carries on to
+            # the caller: nothing after this may measure or draw what is left.
             self.delete_repo(execute=True)
-            messages.print('Done, Exiting', style='green')
+            raise
         return self.results
 
     @property
